@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Vidya — Reference & Subsidy Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.15);
+    --gold: #c9a84c;
+    --gold-dim: #8a6c2a;
+    --gold-glow: rgba(201,168,76,0.15);
+    --blue: #4a9eff;
+    --blue-dim: #1a3a6e;
+    --green: #4ade80;
+    --green-dim: #14532d;
+    --amber: #fb923c;
+    --amber-dim: #7c2d12;
+    --text: #e8e6df;
+    --text-muted: #6b7280;
+    --text-dim: #9ca3af;
+    --north: #4a9eff;
+    --south: #4ade80;
+    --east: #f472b6;
+    --west: #fb923c;
+    --hp: #a78bfa;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grain */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 3.5rem 2rem 2.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(201,168,76,0.04) 0%, transparent 100%);
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    opacity: 0.85;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+  }
+
+  header h1 span {
+    color: var(--gold);
+  }
+
+  .header-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+
+  .gold-line {
+    width: 48px;
+    height: 2px;
+    background: var(--gold);
+    margin: 1.5rem auto 0;
+    border-radius: 2px;
+    opacity: 0.7;
+  }
+
+  /* Nav tabs */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    padding: 0 1rem;
+    background: rgba(13,15,20,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  nav button {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  nav button:hover { color: var(--text-dim); }
+
+  nav button.active {
+    color: var(--text);
+    font-weight: 500;
+    border-bottom-color: var(--gold);
+  }
+
+  /* Main */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  /* Section */
+  .section { display: none; animation: fadeUp 0.4s ease both; }
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.65rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .section-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+    font-weight: 300;
+    max-width: 520px;
+  }
+
+  .section-badge {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+
+  .badge-enrolled { color: var(--blue); border-color: rgba(74,158,255,0.3); background: rgba(74,158,255,0.07); }
+  .badge-notenrolled { color: var(--green); border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.07); }
+  .badge-subsidy { color: var(--amber); border-color: rgba(251,146,60,0.3); background: rgba(251,146,60,0.07); }
+
+  /* Summary cards */
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card:hover { border-color: var(--border-hover); }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .stat-value.gold { color: var(--gold); }
+  .stat-value.blue { color: var(--blue); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.amber { color: var(--amber); }
+
+  /* Table wrapper */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .table-scroll { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  thead tr {
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th {
+    padding: 13px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  thead th.center { text-align: center; }
+  thead th.right { text-align: right; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+  td {
+    padding: 12px 16px;
+    color: var(--text-dim);
+    vertical-align: middle;
+  }
+
+  td.center { text-align: center; }
+  td.right { text-align: right; }
+
+  .uni-name {
+    font-weight: 500;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .sno {
+    color: var(--text-muted);
+    font-size: 12px;
+    width: 32px;
+  }
+
+  .amt {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .amt.hi { color: var(--gold); }
+
+  .points-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-dim);
+  }
+
+  /* Region badges */
+  .region {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .region::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.8;
+  }
+
+  .r-north { color: var(--north); background: rgba(74,158,255,0.1); }
+  .r-south { color: var(--south); background: rgba(74,222,128,0.1); }
+  .r-east  { color: var(--east);  background: rgba(244,114,182,0.1); }
+  .r-west  { color: var(--west);  background: rgba(251,146,60,0.1); }
+  .r-hp    { color: var(--hp);    background: rgba(167,139,250,0.1); }
+  .r-na    { color: var(--text-muted); background: var(--surface2); }
+
+  /* Remark */
+  .remark {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-style: italic;
+    max-width: 220px;
+  }
+
+  .course-pill {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    color: var(--text-dim);
+    font-style: normal;
+    margin: 1px;
+  }
+
+  /* Accent line per section */
+  .accent-enrolled thead th { border-bottom-color: rgba(74,158,255,0.2); }
+  .accent-enrolled thead { background: rgba(74,158,255,0.04); }
+  .accent-notenrolled thead th { border-bottom-color: rgba(74,222,128,0.2); }
+  .accent-notenrolled thead { background: rgba(74,222,128,0.04); }
+  .accent-subsidy thead th { border-bottom-color: rgba(251,146,60,0.2); }
+  .accent-subsidy thead { background: rgba(251,146,60,0.04); }
+
+  /* Notes footer */
+  .notes {
+    margin-top: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+  }
+
+  .notes-title {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+    font-weight: 500;
+  }
+
+  .notes p {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+  }
+
+  footer span { color: var(--gold); }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    nav button { padding: 0.8rem 0.9rem; font-size: 12px; }
+    .section-title { font-size: 1.3rem; }
+    td, th { padding: 10px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">College Vidya · Partner Portal</div>
+  <h1>Reference &amp; <span>Subsidy</span> Rates</h1>
+  <p class="header-sub">University-wise referral and subsidy amounts · Academic Year 2026</p>
+  <div class="gold-line"></div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('enrolled', this)">Enrolled Referral</button>
+  <button onclick="showTab('notenrolled', this)">Not Enrolled Referral</button>
+  <button onclick="showTab('subsidy', this)">Subsidy Amounts</button>
+</nav>
+
+<main>
+
+  <!-- TAB 1: ENROLLED -->
+  <div id="enrolled" class="section active">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Enrolled Student Referral</div>
+        <div class="section-desc">Amount payable when the referred student is already enrolled with College Vidya at any stage.</div>
+      </div>
+      <span class="section-badge badge-enrolled">Enrolled</span>
+    </div>
+    <div class="summary-row">
+      <div class="stat-card"><div class="stat-label">Universities</div><div class="stat-value gold">16</div></div>
+      <div class="stat-card"><div class="stat-label">Max UG Referral</div><div class="stat-value blue">₹6,000</div></div>
+      <div class="stat-card"><div class="stat-label">Max PG Referral</div><div class="stat-value blue">₹8,000</div></div>
+      <div class="stat-card"><div class="stat-label">Regions</div><div class="stat-value gold">5</div></div>
+    </div>
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="accent-enrolled">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>University</th>
+              <th>Region</th>
+              <th class="center">Points</th>
+              <th class="right">UG (₹)</th>
+              <th class="right">PG (₹)</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="sno">1</td><td><span class="uni-name">MAHE</span></td><td><span class="region r-south">South</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt hi">6,000</span></td><td class="right"><span class="amt hi">8,000</span></td><td class="remark">No subsidy · manual approval only</td></tr>
+            <tr><td class="sno">2</td><td><span class="uni-name">NMIMS</span></td><td><span class="region r-west">West</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt hi">6,000</span></td><td class="right"><span class="amt hi">8,000</span></td><td class="remark">Only on approval</td></tr>
+            <tr><td class="sno">3</td><td><span class="uni-name">Dy Patil Pune</span></td><td><span class="region r-west">West</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">4,000</span></td><td class="right"><span class="amt">6,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">4</td><td><span class="uni-name">Jain University</span></td><td><span class="region r-south">South</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">4,000</span></td><td class="right"><span class="amt">6,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">5</td><td><span class="uni-name">Amity University</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt hi">6,000</span></td><td class="right"><span class="amt hi">8,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">6</td><td><span class="uni-name">MUJ</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt hi">6,000</span></td><td class="right"><span class="amt hi">8,000</span></td><td class="remark">Manual approval · <span class="course-pill">M.A-JMC: no automation</span></td></tr>
+            <tr><td class="sno">7</td><td><span class="uni-name">Uttranchal University</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">3,000</span></td><td class="right"><span class="amt">5,000</span></td><td class="remark"><span class="course-pill">B.A: ₹750 subsidy</span></td></tr>
+            <tr><td class="sno">8</td><td><span class="uni-name">SRM</span></td><td><span class="region r-east">East</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">2,000</span></td><td class="right"><span class="amt">4,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">9</td><td><span class="uni-name">LPU</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">4,000</span></td><td class="right"><span class="amt">6,000</span></td><td class="remark"><span class="course-pill">M.Com &amp; MA: see subsidy tab</span></td></tr>
+            <tr><td class="sno">10</td><td><span class="uni-name">Chandigarh University</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">4,000</span></td><td class="right"><span class="amt">6,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">11</td><td><span class="uni-name">SMU</span></td><td><span class="region r-east">East</span></td><td class="center"><span class="points-dot">0.5</span></td><td class="right"><span class="amt">3,000</span></td><td class="right"><span class="amt">5,000</span></td><td class="remark">Manual approval · <span class="course-pill">M.Com, MA, B.Com</span></td></tr>
+            <tr><td class="sno">12</td><td><span class="uni-name">Parul University</span></td><td><span class="region r-west">West</span></td><td class="center"><span class="points-dot">0.5</span></td><td class="right"><span class="amt">3,000</span></td><td class="right"><span class="amt">5,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">13</td><td><span class="uni-name">Vivekanand Global</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">0.5</span></td><td class="right"><span class="amt">3,000</span></td><td class="right"><span class="amt">5,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">14</td><td><span class="uni-name">Alliance University</span></td><td><span class="region r-south">South</span></td><td class="center"><span class="points-dot">—</span></td><td class="right"><span class="amt hi">6,000</span></td><td class="right"><span class="amt hi">8,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">15</td><td><span class="uni-name">JIIT Online</span></td><td><span class="region r-na">—</span></td><td class="center"><span class="points-dot">—</span></td><td class="right"><span class="amt hi">6,000</span></td><td class="right"><span class="amt hi">8,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">16</td><td><span class="uni-name">Shoolini University</span></td><td><span class="region r-hp">HP</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">2,000</span></td><td class="right"><span class="amt">3,000</span></td><td class="remark">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="notes-title">Note</div>
+      <p>Enrolled reference amount applies to students who are in <strong>Reg Done, Admission Done, or Enrolled Done</strong> stage in College Vidya at the time of referral.</p>
+    </div>
+  </div>
+
+  <!-- TAB 2: NOT ENROLLED -->
+  <div id="notenrolled" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Not Enrolled Student Referral</div>
+        <div class="section-desc">Amount payable when the referred student has not yet reached Reg Done / Admission Done / Enrolled stage.</div>
+      </div>
+      <span class="section-badge badge-notenrolled">Not Enrolled</span>
+    </div>
+    <div class="summary-row">
+      <div class="stat-card"><div class="stat-label">Universities</div><div class="stat-value gold">16</div></div>
+      <div class="stat-card"><div class="stat-label">Max UG Referral</div><div class="stat-value green">₹3,000</div></div>
+      <div class="stat-card"><div class="stat-label">Max PG Referral</div><div class="stat-value green">₹4,000</div></div>
+      <div class="stat-card"><div class="stat-label">Avg UG Rate</div><div class="stat-value gold">₹2,250</div></div>
+    </div>
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="accent-notenrolled">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>University</th>
+              <th>Region</th>
+              <th class="center">Points</th>
+              <th class="right">UG (₹)</th>
+              <th class="right">PG (₹)</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="sno">1</td><td><span class="uni-name">MAHE</span></td><td><span class="region r-south">South</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt hi">3,000</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark">No subsidy · manual approval only</td></tr>
+            <tr><td class="sno">2</td><td><span class="uni-name">NMIMS</span></td><td><span class="region r-west">West</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt hi">3,000</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark">Only on approval</td></tr>
+            <tr><td class="sno">3</td><td><span class="uni-name">Dy Patil Pune</span></td><td><span class="region r-west">West</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">2,000</span></td><td class="right"><span class="amt">3,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">4</td><td><span class="uni-name">Jain University</span></td><td><span class="region r-south">South</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">2,000</span></td><td class="right"><span class="amt">3,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">5</td><td><span class="uni-name">Amity University</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt hi">3,000</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">6</td><td><span class="uni-name">MUJ</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt hi">3,000</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark">Manual approval · <span class="course-pill">M.A-JMC: no automation</span></td></tr>
+            <tr><td class="sno">7</td><td><span class="uni-name">Uttranchal University</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">1,500</span></td><td class="right"><span class="amt">2,500</span></td><td class="remark"><span class="course-pill">B.A: ₹750 subsidy</span></td></tr>
+            <tr><td class="sno">8</td><td><span class="uni-name">SRM</span></td><td><span class="region r-east">East</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">1,000</span></td><td class="right"><span class="amt">2,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">9</td><td><span class="uni-name">LPU</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">2,000</span></td><td class="right"><span class="amt">3,000</span></td><td class="remark"><span class="course-pill">M.Com &amp; MA: see subsidy tab</span></td></tr>
+            <tr><td class="sno">10</td><td><span class="uni-name">Chandigarh University</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">2,000</span></td><td class="right"><span class="amt">3,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">11</td><td><span class="uni-name">SMU</span></td><td><span class="region r-east">East</span></td><td class="center"><span class="points-dot">0.5</span></td><td class="right"><span class="amt">1,500</span></td><td class="right"><span class="amt">2,500</span></td><td class="remark">Manual approval · <span class="course-pill">M.Com, MA, B.Com</span></td></tr>
+            <tr><td class="sno">12</td><td><span class="uni-name">Parul University</span></td><td><span class="region r-west">West</span></td><td class="center"><span class="points-dot">0.5</span></td><td class="right"><span class="amt">1,500</span></td><td class="right"><span class="amt">2,500</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">13</td><td><span class="uni-name">Vivekanand Global</span></td><td><span class="region r-north">North</span></td><td class="center"><span class="points-dot">0.5</span></td><td class="right"><span class="amt hi">3,000</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">14</td><td><span class="uni-name">Alliance University</span></td><td><span class="region r-south">South</span></td><td class="center"><span class="points-dot">—</span></td><td class="right"><span class="amt hi">3,000</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">15</td><td><span class="uni-name">JIIT Online</span></td><td><span class="region r-na">—</span></td><td class="center"><span class="points-dot">—</span></td><td class="right"><span class="amt">1,000</span></td><td class="right"><span class="amt">1,500</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">16</td><td><span class="uni-name">Shoolini University</span></td><td><span class="region r-hp">HP</span></td><td class="center"><span class="points-dot">1</span></td><td class="right"><span class="amt">1,000</span></td><td class="right"><span class="amt">1,500</span></td><td class="remark">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="notes-title">Note</div>
+      <p>Not enrolled reference amount applies to any student who is <strong>not in Reg Done, Admission Done, or Enrolled Done</strong> stage in College Vidya at the time the referral is made.</p>
+    </div>
+  </div>
+
+  <!-- TAB 3: SUBSIDY -->
+  <div id="subsidy" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Subsidy — Full Fees OTP</div>
+        <div class="section-desc">Subsidy amount applicable upon full fee collection via OTP, broken down by university and course level.</div>
+      </div>
+      <span class="section-badge badge-subsidy">Subsidy</span>
+    </div>
+    <div class="summary-row">
+      <div class="stat-card"><div class="stat-label">Universities</div><div class="stat-value gold">15</div></div>
+      <div class="stat-card"><div class="stat-label">Max UG Subsidy</div><div class="stat-value amber">₹3,000</div></div>
+      <div class="stat-card"><div class="stat-label">Max PG Subsidy</div><div class="stat-value amber">₹4,000</div></div>
+      <div class="stat-card"><div class="stat-label">Special Cases</div><div class="stat-value gold">4</div></div>
+    </div>
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="accent-subsidy">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>University</th>
+              <th>Region</th>
+              <th class="right">UG (₹)</th>
+              <th class="right">PG (₹)</th>
+              <th>Course-level notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="sno">1</td><td><span class="uni-name">MAHE</span></td><td><span class="region r-south">South</span></td><td class="right"><span class="amt hi">3,000</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark">No subsidy · manual approval only</td></tr>
+            <tr><td class="sno">2</td><td><span class="uni-name">NMIMS</span></td><td><span class="region r-west">West</span></td><td class="right"><span class="amt hi">3,000</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark">Only on approval</td></tr>
+            <tr><td class="sno">3</td><td><span class="uni-name">Dy Patil Pune</span></td><td><span class="region r-west">West</span></td><td class="right"><span class="amt hi">3,000</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">4</td><td><span class="uni-name">Jain University</span></td><td><span class="region r-south">South</span></td><td class="right"><span class="amt">2,500</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">5</td><td><span class="uni-name">Amity University</span></td><td><span class="region r-north">North</span></td><td class="right"><span class="amt">2,500</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">6</td><td><span class="uni-name">MUJ</span></td><td><span class="region r-north">North</span></td><td class="right"><span class="amt">2,500</span></td><td class="right"><span class="amt hi">4,000</span></td><td class="remark"><span class="course-pill">M.A-JMC: 1,500</span></td></tr>
+            <tr><td class="sno">7</td><td><span class="uni-name">Uttranchal University</span></td><td><span class="region r-north">North</span></td><td class="right"><span class="amt">1,500</span></td><td class="right"><span class="amt">2,500</span></td><td class="remark"><span class="course-pill">B.A: 750</span></td></tr>
+            <tr><td class="sno">8</td><td><span class="uni-name">SRM</span></td><td><span class="region r-east">East</span></td><td class="right"><span class="amt">750</span></td><td class="right"><span class="amt">1,500</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">9</td><td><span class="uni-name">LPU</span></td><td><span class="region r-north">North</span></td><td class="right"><span class="amt">2,000</span></td><td class="right"><span class="amt">3,500</span></td><td class="remark"><span class="course-pill">M.Com &amp; MA: 750 UG / 2,000 PG</span></td></tr>
+            <tr><td class="sno">10</td><td><span class="uni-name">Chandigarh University</span></td><td><span class="region r-north">North</span></td><td class="right"><span class="amt">1,500</span></td><td class="right"><span class="amt">2,500</span></td><td class="remark"><span class="course-pill">M.Com MA B.Com: 750/1,500</span></td></tr>
+            <tr><td class="sno">11</td><td><span class="uni-name">SMU</span></td><td><span class="region r-east">East</span></td><td class="right"><span class="amt">1,500</span></td><td class="right"><span class="amt">2,500</span></td><td class="remark">Manual approval · <span class="course-pill">M.Com: 750</span></td></tr>
+            <tr><td class="sno">12</td><td><span class="uni-name">Parul University</span></td><td><span class="region r-west">West</span></td><td class="right"><span class="amt">750</span></td><td class="right"><span class="amt">1,500</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">13</td><td><span class="uni-name">Vivekanand Global</span></td><td><span class="region r-north">North</span></td><td class="right"><span class="amt">2,000</span></td><td class="right"><span class="amt">3,500</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">14</td><td><span class="uni-name">Alliance University</span></td><td><span class="region r-south">South</span></td><td class="right"><span class="amt">2,000</span></td><td class="right"><span class="amt">3,500</span></td><td class="remark">—</td></tr>
+            <tr><td class="sno">15</td><td><span class="uni-name">JIIT Online</span></td><td><span class="region r-na">—</span></td><td class="right"><span class="amt">1,000</span></td><td class="right"><span class="amt">1,500</span></td><td class="remark">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="notes-title">Note</div>
+      <p>Subsidy amounts are applicable only when full fees are collected via <strong>OTP</strong>. Course-specific rates override the standard UG/PG amounts where listed. Manual approval required for MAHE and NMIMS.</p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>College Vidya · Partner Reference Portal &nbsp;·&nbsp; <span>Academic Year 2026</span></p>
+</footer>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
